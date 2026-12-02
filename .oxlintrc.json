@@ -1,18 +1,43 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "import"],
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "promise"],
   "categories": {
     "correctness": "error",
     "suspicious": "warn",
     "perf": "warn"
   },
   "env": {
+    "builtin": true,
     "browser": true,
     "es2024": true
   },
   "rules": {
+    "curly": ["error", "all"],
+    "no-nested-ternary": "error",
+    "no-console": ["warn", { "allow": ["info", "warn", "error"] }],
+    "eqeqeq": ["warn", "smart"],
+    "eslint/no-unused-vars": ["warn", { "args": "none" }],
+    "no-unsafe-finally": "error",
     "no-underscore-dangle": "off",
-    "import/no-unassigned-import": ["warn", { "allow": ["**/*.css"] }]
+    "import/no-duplicates": "warn",
+    "import/extensions": ["warn", { "ts": "never", "js": "never" }],
+    "import/consistent-type-specifier-style": "warn",
+    "import/no-unassigned-import": ["warn", { "allow": ["**/*.css"] }],
+    "import/no-named-as-default-member": "off"
   },
-  "ignorePatterns": ["node_modules"]
+  "ignorePatterns": ["node_modules"],
+  "options": {
+    "reportUnusedDisableDirectives": "warn"
+  },
+  "overrides": [
+    {
+      "files": ["vite.config.ts"],
+      "env": {
+        "node": true
+      },
+      "rules": {
+        "import/extensions": "off"
+      }
+    }
+  ]
 }

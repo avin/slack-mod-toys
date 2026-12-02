@@ -1,9 +1,15 @@
-import { pressEscape, waitFor } from '../../core/dom';
+import { closestFromEvent, pressEscape, waitFor } from '../../core/dom';
 import type { Channel, IconStore } from './store';
 
 const ROW_SELECTOR = '[data-qa-channel-sidebar-channel-id]';
 const MENU_SELECTOR = '[data-qa="menu_items"][role="menu"]';
+const CHANNEL_MENU_ITEM_SELECTOR = '[data-qa^="channel_ctx_"]';
+/** Our items go right before the group with "Open in split view" / "Leave". */
+const ANCHOR_ITEM_SELECTOR =
+  '[data-qa="channel_ctx_open_split"], [data-qa="channel_ctx_menu_leave"]';
+const SEPARATOR_CLASS = 'c-menu_separator__li';
 const ITEM_CLASS = 'sci-menu-item';
+const MENU_TIMEOUT_MS = 1500;
 /** DMs and group DMs have no "#" icon to replace. */
 const UNSUPPORTED_TYPES = new Set(['im', 'mpim']);
 
@@ -70,9 +76,25 @@ const makeMenuItem = ({ label, qa, iconSrc, onClick }: MenuItemProps): HTMLEleme
   return li;
 };
 
+const findChannelMenu = (): Element | undefined =>
+  [...document.querySelectorAll(MENU_SELECTOR)].find((menu) =>
+    menu.querySelector(CHANNEL_MENU_ITEM_SELECTOR),
+  );
+
+/** The element to insert our items before (the separator of the anchor group), or null for the end. */
+const findInsertionPoint = (menu: Element): Element | null => {
+  const anchorItem = menu.querySelector(ANCHOR_ITEM_SELECTOR);
+  const anchorLi = anchorItem && [...menu.children].find((child) => child.contains(anchorItem));
+  if (!anchorLi) {
+    return null;
+  }
+  const prev = anchorLi.previousElementSibling;
+  return prev?.classList.contains(SEPARATOR_CLASS) ? prev : anchorLi;
+};
+
 const makeSeparator = (): HTMLElement => {
   const li = document.createElement('div');
-  li.className = `c-menu_separator__li ${ITEM_CLASS}`;
+  li.className = `${SEPARATOR_CLASS} ${ITEM_CLASS}`;
   const hr = document.createElement('hr');
   hr.className = 'c-menu_separator__separator';
   li.append(hr);
@@ -84,7 +106,9 @@ const makeSeparator = (): HTMLElement => {
  */
 export const installContextMenu = (store: IconStore, openPicker: (channel: Channel) => void) => {
   const injectMenu = (menu: Element, channel: Channel) => {
-    if (menu.querySelector(`.${ITEM_CLASS}`)) return;
+    if (menu.querySelector(`.${ITEM_CLASS}`)) {
+      return;
+    }
 
     const current = store.get(channel.id);
     const nodes = [
@@ -106,41 +130,32 @@ export const installContextMenu = (store: IconStore, openPicker: (channel: Chann
       );
     }
 
-    // Place right before the "Open in split view" / "Leave" group, or at the end.
-    const anchorItem = menu.querySelector(
-      '[data-qa="channel_ctx_open_split"], [data-qa="channel_ctx_menu_leave"]',
-    );
-    const anchorLi = anchorItem
-      ? [...menu.children].find((child) => child.contains(anchorItem))
-      : undefined;
-    const before = anchorLi?.previousElementSibling?.classList.contains('c-menu_separator__li')
-      ? anchorLi.previousElementSibling
-      : anchorLi;
-
-    for (const node of nodes) {
-      if (before) menu.insertBefore(node, before);
-      else menu.append(node);
+    const before = findInsertionPoint(menu);
+    if (before) {
+      before.before(...nodes);
+    } else {
+      menu.append(...nodes);
     }
   };
 
   window.addEventListener(
     'contextmenu',
     async (event) => {
-      const row = event.target instanceof Element ? event.target.closest(ROW_SELECTOR) : null;
-      if (!row) return;
+      const row = closestFromEvent(event, ROW_SELECTOR);
+      if (!row) {
+        return;
+      }
       const channel = channelFromRow(row);
-      if (!channel.id || (channel.type && UNSUPPORTED_TYPES.has(channel.type))) return;
+      if (!channel.id || (channel.type && UNSUPPORTED_TYPES.has(channel.type))) {
+        return;
+      }
 
       store.rename(channel.id, channel.name);
 
-      const menu = await waitFor(
-        () =>
-          [...document.querySelectorAll(MENU_SELECTOR)].find((m) =>
-            m.querySelector('[data-qa^="channel_ctx_"]'),
-          ),
-        1500,
-      );
-      if (menu) injectMenu(menu, channel);
+      const menu = await waitFor(findChannelMenu, MENU_TIMEOUT_MS);
+      if (menu) {
+        injectMenu(menu, channel);
+      }
     },
     true,
   );

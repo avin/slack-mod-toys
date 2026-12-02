@@ -3,7 +3,8 @@ import { settings } from './settings';
 import { onReady } from './core/dom';
 import { createLogger } from './core/log';
 import type { SlackModule } from './core/module';
-import { modules, type ModuleId } from './modules';
+import { modules } from './modules';
+import type { ModuleId } from './modules';
 
 declare global {
   interface Window {
@@ -22,7 +23,9 @@ const start = () => {
 
   for (const id of Object.keys(modules) as ModuleId[]) {
     const { enabled: isEnabled, ...options } = settings[id];
-    if (!isEnabled) continue;
+    if (!isEnabled) {
+      continue;
+    }
     const module = modules[id] as SlackModule<typeof options>;
     try {
       module.setup(options);

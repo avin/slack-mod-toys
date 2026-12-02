@@ -12,13 +12,19 @@ const scopeModuleCss = (): PostcssPlugin => ({
   Once(root) {
     const file = root.source?.input.file ?? '';
     const id = /[\\/]src[\\/]modules[\\/]([^\\/]+)[\\/]/.exec(file)?.[1];
-    if (!id) return;
+    if (!id) {
+      return;
+    }
 
     const scope = `:root[data-smt-modules~="${id}"]`;
     root.walkRules((rule) => {
       // Nested rules inherit the scope from their parent; keyframe steps are not selectors.
-      if (rule.parent?.type === 'rule') return;
-      if (rule.parent?.type === 'atrule' && /keyframes$/i.test(rule.parent.name)) return;
+      if (rule.parent?.type === 'rule') {
+        return;
+      }
+      if (rule.parent?.type === 'atrule' && /keyframes$/i.test(rule.parent.name)) {
+        return;
+      }
       rule.selectors = rule.selectors.map((selector) =>
         /^(:root|html)(?![\w-])/.test(selector)
           ? selector.replace(/^(:root|html)/, scope)
@@ -39,7 +45,9 @@ const banner = `/*
 const logger = createLogger();
 const warn = logger.warn.bind(logger);
 logger.warn = (message, options) => {
-  if (message.includes('build.outDir must not be the same directory of root')) return;
+  if (message.includes('build.outDir must not be the same directory of root')) {
+    return;
+  }
   warn(message, options);
 };
 

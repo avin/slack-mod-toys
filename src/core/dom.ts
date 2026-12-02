@@ -12,12 +12,22 @@ export const waitFor = <T>(
     const start = performance.now();
     const tick = () => {
       const result = fn();
-      if (result) return resolve(result);
-      if (performance.now() - start > timeout) return resolve(null);
+      if (result) {
+        return resolve(result);
+      }
+      if (performance.now() - start > timeout) {
+        return resolve(null);
+      }
       requestAnimationFrame(tick);
     };
     tick();
   });
+
+/** `closest()` from the event target, or null when the target is not an element. */
+export const closestFromEvent = <E extends Element = HTMLElement>(
+  event: Event,
+  selector: string,
+): E | null => (event.target instanceof Element ? event.target.closest<E>(selector) : null);
 
 export const pressEscape = (target?: Element | null): void => {
   const el = target ?? document.activeElement ?? document.body;

@@ -52,7 +52,9 @@ export const createIconStore = () => {
   };
 
   window.addEventListener('storage', (event) => {
-    if (event.key !== STORAGE_KEY) return;
+    if (event.key !== STORAGE_KEY) {
+      return;
+    }
     icons = load();
     emit();
   });
@@ -67,7 +69,9 @@ export const createIconStore = () => {
     /** Keeps the stored name in sync with channel renames. */
     rename(channelId: string, name: string) {
       const icon = icons[channelId];
-      if (!icon || !name || icon.name === name) return;
+      if (!icon || !name || icon.name === name) {
+        return;
+      }
       icon.name = name;
       save();
     },

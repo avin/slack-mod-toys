@@ -11,7 +11,8 @@ import { defineModule } from '../../core/module';
 import { installContextMenu } from './menu';
 import { createIconPicker } from './picker';
 import { mountIconStyles } from './render';
-import { createIconStore, type IconStore } from './store';
+import { createIconStore } from './store';
+import type { IconStore } from './store';
 import './style.css';
 
 declare global {
