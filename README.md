@@ -1,31 +1,31 @@
 # slack-mod-toys
 
-Модульные доработки десктопного Slack. Собираются в `script.js` и `style.css`, которые
-[slack-mod](https://github.com/avin/slack-mod) инжектирует в клиент при запуске.
+Modular tweaks for the Slack desktop client. They are built into `script.js` and
+`style.css`, which [slack-mod](https://github.com/avin/slack-mod) injects into the client
+on startup.
 
-Проект лежит в `slack/injection/injection-app` и всегда собирает файлы на уровень выше,
-в `slack/injection/`. Своей папки `dist` нет.
+The project lives in `slack/injection/injection-app` and always builds one level up, into
+`slack/injection/`. It has no `dist` folder of its own.
 
-## Команды
+## Commands
 
 ```sh
 npm install
-npm run dev     # пересборка при каждом изменении (с inline sourcemap)
-npm run build   # обычная сборка
-npm run check   # typecheck + oxlint + проверка oxfmt
+npm run dev     # rebuild on every change (with an inline sourcemap)
+npm run build   # one-off build
+npm run check   # typecheck + oxlint + oxfmt check
 npm run format  # oxfmt
 ```
 
-При коммите pre-commit-хук (husky + lint-staged) прогоняет по застейдженным файлам
-`oxlint --fix` и `oxfmt`, добавляет исправления в коммит и запускает `tsc --noEmit`.
-Если остались ошибки, которые не исправились автоматически, коммит не пройдёт.
+On commit, a pre-commit hook (husky + lint-staged) runs `oxlint --fix` and `oxfmt` on the
+staged files, adds the fixes to the commit and runs `tsc --noEmit`. The commit fails if
+errors remain that could not be fixed automatically.
 
-slack-mod читает файлы один раз при старте Slack, поэтому после пересборки Slack нужно
-перезапустить.
+slack-mod reads the files once when Slack starts, so restart Slack after a rebuild.
 
-## Настройки
+## Settings
 
-Модули включаются и выключаются в [`src/settings.ts`](src/settings.ts):
+Modules are switched on and off in [`src/settings.ts`](src/settings.ts):
 
 ```ts
 export const settings: Settings = {
@@ -35,33 +35,33 @@ export const settings: Settings = {
 };
 ```
 
-В бандл попадают все модули, `enabled` только решает, запускать ли модуль. Объект
-`settings` идёт первым в собранном `script.js`, так что его можно поправить и там, но
-следующая сборка перезапишет правку.
+Every module is always in the bundle; `enabled` only decides whether it runs. The
+`settings` object comes first in the built `script.js`, so it can be edited there too, but
+the next build overwrites the edit.
 
-## Модули
+## Modules
 
-| id              | что делает                                                                                                      |
-| --------------- | --------------------------------------------------------------------------------------------------------------- |
-| `channel-icons` | ПКМ по каналу в сайдбаре → «Set channel icon…»: эмодзи из пикера Slack заменяет `#` канала в сайдбаре и в шапке |
+| id              | What it does                                                                                                                                         |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `channel-icons` | Right-click a channel in the sidebar → "Set channel icon…": an emoji from Slack's picker replaces the channel's `#` in the sidebar and in the header |
 
-## Как устроено
+## How it works
 
-- `src/main.ts` — точка входа: для каждого включённого модуля вызывает `setup(options)`
-  и записывает id запущенных модулей в `<html data-smt-modules="...">`.
-- `src/core/` — общие хелперы (DOM, логгер, тип модуля).
-- `src/modules/<id>/` — модуль. `index.ts` экспортирует `defineModule({ title, setup })`.
-- CSS модуля (`src/modules/<id>/*.css`) при сборке автоматически оборачивается в
-  `:root[data-smt-modules~="<id>"]` (PostCSS-плагин в `vite.config.ts`), поэтому стили
-  выключенного модуля лежат в `style.css`, но ни на что не действуют. Селектор,
-  начинающийся с `:root` или `html`, получает условие прямо на корень.
+- `src/main.ts` is the entry point: it calls `setup(options)` for every enabled module and
+  writes the ids of the running modules to `<html data-smt-modules="...">`.
+- `src/core/` holds shared helpers (DOM, logger, module type).
+- `src/modules/<id>/` is a module. Its `index.ts` exports `defineModule({ title, setup })`.
+- At build time, module CSS (`src/modules/<id>/*.css`) is wrapped in
+  `:root[data-smt-modules~="<id>"]` (a PostCSS plugin in `vite.config.ts`), so styles of a
+  disabled module are present in `style.css` but match nothing. A selector that starts
+  with `:root` or `html` gets the condition on the root itself.
 
-Отладка из DevTools Slack: `window.slackModToys` (настройки и запущенные модули),
+Debugging from Slack's DevTools: `window.slackModToys` (settings and running modules),
 `window.slackChannelIcons.list()` / `.clear()`.
 
-## Добавить модуль
+## Adding a module
 
-1. Создать `src/modules/<id>/index.ts`:
+1. Create `src/modules/<id>/index.ts`:
 
    ```ts
    import { defineModule } from '../../core/module';
@@ -70,21 +70,22 @@ export const settings: Settings = {
    export default defineModule<{ delayMs: number }>({
      title: 'My module',
      setup({ delayMs }) {
-       // навесить слушатели, наблюдатели и т. п.
+       // attach listeners, observers, etc.
      },
    });
    ```
 
-2. Добавить его в `src/modules/index.ts` под ключом, совпадающим с именем папки: по этому
-   ключу скоупится CSS.
-3. Добавить `'<id>': { enabled: true, delayMs: 300 }` в `src/settings.ts`. TypeScript
-   подскажет, если модуль забыт или опции не совпадают.
+2. Add it to `src/modules/index.ts` under a key equal to its folder name: the key scopes
+   the module's CSS.
+3. Add `'<id>': { enabled: true, delayMs: 300 }` to `src/settings.ts`. TypeScript reports a
+   missing module or mismatched options.
 
-Правила:
+Rules:
 
-- Пока модуль выключен, он ничего не делает: никаких побочных эффектов на верхнем
-  уровне файлов, всё запускается из `setup`.
-- В `src/settings.ts` импортируются только типы, иначе объект настроек перестанет быть
-  первым в `script.js`.
-- `build.emptyOutDir` должен оставаться `false`: `outDir` — это родительская папка, где
-  лежит и сам проект.
+- Everything in the repository is in English: code, comments, docs and commit messages.
+- A disabled module does nothing: no side effects at the top level of its files,
+  everything starts from `setup`.
+- `src/settings.ts` imports types only, otherwise the settings object stops being first in
+  `script.js`.
+- `build.emptyOutDir` must stay `false`: `outDir` is the parent folder, which also contains
+  this project.
