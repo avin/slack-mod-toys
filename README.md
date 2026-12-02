@@ -44,6 +44,7 @@ the next build overwrites the edit.
 | id              | What it does                                                                                                                                         |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `channel-icons` | Right-click a channel in the sidebar → "Set channel icon…": an emoji from Slack's picker replaces the channel's `#` in the sidebar and in the header |
+| `middle-click`  | A middle click on a clickable element (channel, link, user name, …) acts as Ctrl+click (Cmd+click on macOS), e.g. opens it in a new window           |
 
 ## How it works
 

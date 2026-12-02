@@ -11,4 +11,7 @@ export const settings: Settings = {
   'channel-icons': {
     enabled: true,
   },
+  'middle-click': {
+    enabled: true,
+  },
 };

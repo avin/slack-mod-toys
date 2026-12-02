@@ -1,5 +1,6 @@
 import type { ModuleSettings, SlackModule } from '../core/module';
 import channelIcons from './channel-icons';
+import middleClick from './middle-click';
 
 /**
  * Every module that goes into the bundle. The key must equal the module's folder
@@ -7,6 +8,7 @@ import channelIcons from './channel-icons';
  */
 export const modules = {
   'channel-icons': channelIcons,
+  'middle-click': middleClick,
 } satisfies Record<string, SlackModule<never>>;
 
 export type ModuleId = keyof typeof modules;
