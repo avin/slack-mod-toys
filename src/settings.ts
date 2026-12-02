@@ -18,6 +18,17 @@ export const settings: Settings = {
     // Ctrl+C on selected message text copies Markdown; set to false if it misbehaves.
     selectionCopy: true,
   },
+  'llm-corrector': {
+    enabled: true,
+    // The local slack-llm-corrector server (c:\_\slack-llm-corrector).
+    serverUrl: 'http://127.0.0.1:8787',
+    // Slack API methods whose message blocks are corrected (chat.update = editing a message).
+    methods: ['chat.postMessage', 'chat.update'],
+    // After this long without an answer the message goes out as written.
+    timeoutMs: 15000,
+    // "! text" is sent as "text" without correction; '' turns this off.
+    skipPrefix: '!',
+  },
   'middle-click': {
     enabled: true,
   },

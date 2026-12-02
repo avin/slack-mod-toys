@@ -1,6 +1,7 @@
 import type { ModuleSettings, SlackModule } from '../core/module';
 import channelIcons from './channel-icons';
 import copyAsMarkdown from './copy-as-markdown';
+import llmCorrector from './llm-corrector';
 import middleClick from './middle-click';
 
 /**
@@ -10,6 +11,7 @@ import middleClick from './middle-click';
 export const modules = {
   'channel-icons': channelIcons,
   'copy-as-markdown': copyAsMarkdown,
+  'llm-corrector': llmCorrector,
   'middle-click': middleClick,
 } satisfies Record<string, SlackModule<never>>;
 

@@ -47,6 +47,7 @@ the next build overwrites the edit.
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `channel-icons`    | Right-click a channel in the sidebar → "Set channel icon…": an emoji from Slack's picker replaces the channel's `#` in the sidebar and in the header                                                                |
 | `copy-as-markdown` | "More actions" (⋮) of a message → "Copy as Markdown" / "Copy thread as Markdown"; "⋮" of the thread pane → "Copy thread as Markdown". With `selectionCopy`, Ctrl+C on text selected in messages copies Markdown too |
+| `llm-corrector`    | Holds `chat.postMessage` / `chat.update` requests and runs the message text through an LLM via the local [slack-llm-corrector](file:///C:/_/slack-llm-corrector) server to fix spelling, grammar and punctuation    |
 | `middle-click`     | A middle click on a clickable element (channel, link, user name, …) acts as Ctrl+click (Cmd+click on macOS), e.g. opens it in a new window                                                                          |
 
 ### copy-as-markdown
@@ -66,6 +67,41 @@ including URLs that Slack shortens on screen. "(edited)" and link previews are d
 "Copy thread" opens the thread pane when needed and scrolls through it from the root down,
 because Slack keeps only the visible messages of a long thread in the DOM and loads older
 replies in batches.
+
+### llm-corrector
+
+Needs the slack-llm-corrector server (`C:\_\slack-llm-corrector`, a separate Go project)
+running; the model, prompt and API settings live in its `config.yaml`. Options in
+`src/settings.ts`:
+
+- `serverUrl`: address of the server, `http://127.0.0.1:8787` by default.
+- `methods`: Slack API methods whose `blocks` are corrected, `chat.postMessage` and
+  `chat.update` (editing) by default.
+- `timeoutMs`: how long to wait for the server before sending the message as written.
+- `skipPrefix`: `'!'` by default: `! text` is sent as `text` without correction. An empty
+  string turns it off.
+
+How it works:
+
+- The module patches `XMLHttpRequest` (Slack's API client sends `multipart/form-data`
+  through it) and `fetch`. A request to one of `methods` is held: the `blocks` field
+  (rich_text JSON) goes to the server, and the request leaves with the corrected blocks.
+- The blocks go to the server as text with a small markup (see `markup.ts`): mentions,
+  emoji, inline code and other elements become `<x id="N"/>` placeholders that must come
+  back unchanged, bold/italic/strike/underline and links become tags, several paragraphs
+  or list items become `<p>…</p>`. Code blocks are not sent at all.
+- Slack shows the message right away with the original text; the corrected text comes
+  back from Slack's server.
+- If the server fails, times out or the model breaks the markup, the message goes out as
+  written and a red note at the bottom says so.
+- Messages without letters (only emoji, links, code) go out without a request.
+- A message that starts with `skipPrefix` and whitespace (`! text`) goes out without
+  correction, with the prefix removed; it works for edits too. `!text` and a lone `!`
+  are not the prefix.
+
+Debugging from DevTools: `window.slackLlmCorrector.toggle()` switches it off and on (kept
+in localStorage), `.last` holds the last correction, `.correct(blocks)` runs the
+correction on a `blocks` array without sending anything.
 
 ## How it works
 
