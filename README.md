@@ -21,7 +21,9 @@ On commit, a pre-commit hook (husky + lint-staged) runs `oxlint --fix` and `oxfm
 staged files, adds the fixes to the commit and runs `tsc --noEmit`. The commit fails if
 errors remain that could not be fixed automatically.
 
-slack-mod reads the files once when Slack starts, so restart Slack after a rebuild.
+slack-mod (v1.3.0+) picks up rebuilt files on its own and injects them into every Slack
+window, so after a rebuild just reload a window with Ctrl+R. Older slack-mod versions read
+the files only when Slack starts and need a Slack restart.
 
 ## Settings
 
