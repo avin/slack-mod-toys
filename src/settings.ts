@@ -11,6 +11,13 @@ export const settings: Settings = {
   'channel-icons': {
     enabled: true,
   },
+  'copy-as-markdown': {
+    enabled: true,
+    header: 'author-time',
+    emoji: 'unicode',
+    // Ctrl+C on selected message text copies Markdown; set to false if it misbehaves.
+    selectionCopy: true,
+  },
   'middle-click': {
     enabled: true,
   },

@@ -43,16 +43,35 @@ the next build overwrites the edit.
 
 ## Modules
 
-| id              | What it does                                                                                                                                         |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `channel-icons` | Right-click a channel in the sidebar → "Set channel icon…": an emoji from Slack's picker replaces the channel's `#` in the sidebar and in the header |
-| `middle-click`  | A middle click on a clickable element (channel, link, user name, …) acts as Ctrl+click (Cmd+click on macOS), e.g. opens it in a new window           |
+| id                 | What it does                                                                                                                                                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `channel-icons`    | Right-click a channel in the sidebar → "Set channel icon…": an emoji from Slack's picker replaces the channel's `#` in the sidebar and in the header                                                                |
+| `copy-as-markdown` | "More actions" (⋮) of a message → "Copy as Markdown" / "Copy thread as Markdown"; "⋮" of the thread pane → "Copy thread as Markdown". With `selectionCopy`, Ctrl+C on text selected in messages copies Markdown too |
+| `middle-click`     | A middle click on a clickable element (channel, link, user name, …) acts as Ctrl+click (Cmd+click on macOS), e.g. opens it in a new window                                                                          |
+
+### copy-as-markdown
+
+Options in `src/settings.ts`:
+
+- `header`: `'author-time'` (`**Name** · 2026-12-02 14:03`), `'author'` or `'none'`: the
+  header of each message in a copied thread or a selection across messages. A single
+  message is copied without one.
+- `emoji`: `'unicode'` (👍) or `'shortcode'` (`:+1:`). Custom emoji are always shortcodes.
+- `selectionCopy`: Ctrl+C on text selected in messages puts Markdown into `text/plain` and
+  `text/markdown`. Slack's own rich formats stay, so pasting back into Slack keeps the
+  formatting. Set it to `false` if copying misbehaves; the menu items keep working.
+
+Links come out as `[text](url)`, or as the bare full URL when the text is the URL itself,
+including URLs that Slack shortens on screen. "(edited)" and link previews are dropped.
+"Copy thread" opens the thread pane when needed and scrolls through it from the root down,
+because Slack keeps only the visible messages of a long thread in the DOM and loads older
+replies in batches.
 
 ## How it works
 
 - `src/main.ts` is the entry point: it calls `setup(options)` for every enabled module and
   writes the ids of the running modules to `<html data-smt-modules="...">`.
-- `src/core/` holds shared helpers (DOM, logger, module type).
+- `src/core/` holds shared helpers (DOM, logger, menu items, module type).
 - `src/modules/<id>/` is a module. Its `index.ts` exports `defineModule({ title, setup })`.
 - At build time, module CSS (`src/modules/<id>/*.css`) is wrapped in
   `:root[data-smt-modules~="<id>"]` (a PostCSS plugin in `vite.config.ts`), so styles of a
@@ -60,7 +79,8 @@ the next build overwrites the edit.
   with `:root` or `html` gets the condition on the root itself.
 
 Debugging from Slack's DevTools: `window.slackModToys` (settings and running modules),
-`window.slackChannelIcons.list()` / `.clear()`.
+`window.slackChannelIcons.list()` / `.clear()`, `window.slackCopyAsMarkdown.message(el)` /
+`.thread(el)` / `.selection()`.
 
 ## Adding a module
 
