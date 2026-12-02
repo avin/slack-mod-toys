@@ -1,0 +1,24 @@
+{
+  "name": "slack-mod-toys",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Modular script and styles injected into the Slack desktop client via slack-mod",
+  "type": "module",
+  "scripts": {
+    "dev": "vite build --watch --mode development",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "check": "npm run typecheck && npm run lint && npm run format:check"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "postcss": "^8.5.34",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}

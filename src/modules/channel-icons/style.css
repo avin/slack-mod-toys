@@ -1,0 +1,41 @@
+/* Rules here apply only while the module is enabled (scoped at build time, see vite.config.ts). */
+
+/* Emoji used as a channel icon in the sidebar */
+.p-channel_sidebar__channel_icon_prefix {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 16px 16px;
+}
+
+/* Emoji used as a channel icon in the channel header */
+.p-view_header__channel_title_icon {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+
+/* Context menu items */
+.sci-menu-item__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sci-menu-item__icon img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+/* Title over Slack's emoji picker while choosing a channel icon */
+[data-sci-title]::before {
+  content: attr(data-sci-title);
+  display: block;
+  padding: 8px 12px 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
