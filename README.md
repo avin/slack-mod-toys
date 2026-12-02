@@ -89,7 +89,9 @@ How it works:
 - The blocks go to the server as text with a small markup (see `markup.ts`): mentions,
   emoji, inline code and other elements become `<x id="N"/>` placeholders that must come
   back unchanged, bold/italic/strike/underline and links become tags, several paragraphs
-  or list items become `<p>…</p>`. Code blocks are not sent at all.
+  or list items become `<p>…</p>`.
+- Quotes and code never reach the LLM, not even as text: quote and code blocks are left
+  out, inline code becomes a placeholder. Passwords and the like are safe there.
 - Slack shows the message right away with the original text; the corrected text comes
   back from Slack's server.
 - If the server fails, times out or the model breaks the markup, the message goes out as

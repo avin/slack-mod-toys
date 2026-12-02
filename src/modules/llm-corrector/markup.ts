@@ -1,14 +1,17 @@
 /*
  * Slack rich_text blocks (the `blocks` field of chat.postMessage) ⇄ the text the LLM sees.
  *
- * Every run of inline elements (a paragraph, a quote, a list item) is a segment. One
- * segment goes as is; several go as <p>…</p>, one per line, in order. Inside a segment:
+ * Every run of inline elements (a paragraph, a list item) is a segment. One segment goes
+ * as is; several go as <p>…</p>, one per line, in order. Inside a segment:
  *   <x id="N"/>          an element that must not change: mention, emoji, channel, inline
  *                        code, a bare URL, anything unknown. Restored verbatim.
  *   <b> <i> <s> <u>      bold, italic, strikethrough, underline
  *   <a id="N">…</a>      a link with text; the URL stays on our side
  *   &lt; &gt; &amp;      escaped characters of the text itself
- * Code blocks (rich_text_preformatted) and non-rich_text blocks are not sent at all.
+ *
+ * What never reaches the LLM, not even as text: quotes (rich_text_quote) and code blocks
+ * (rich_text_preformatted) are left out, inline code becomes a placeholder. Passwords and
+ * the like can go there safely.
  */
 
 type Style = Record<string, boolean>;
@@ -51,8 +54,8 @@ const TAG_TO_STYLE: Record<string, TagStyle> = {
   u: 'underline',
 };
 
-/** Containers whose inline elements are proofread. */
-const TEXT_CONTAINERS = new Set(['rich_text_section', 'rich_text_quote']);
+/** Containers whose inline elements are proofread; quotes and code blocks stay out. */
+const TEXT_CONTAINERS = new Set(['rich_text_section']);
 
 const TOKEN =
   /<x\s+id\s*=\s*["']?(\d+)["']?\s*\/?>|<a\s+id\s*=\s*["']?(\d+)["']?\s*>|<\/a\s*>|<(\/?)([bisu])\s*>/gi;
