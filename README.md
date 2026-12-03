@@ -43,14 +43,14 @@ the next build overwrites the edit.
 
 ## Modules
 
-| id                 | What it does                                                                                                                                                                                                                     |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `channel-icons`    | Right-click a channel in the sidebar → "Set channel icon…": an emoji from Slack's picker replaces the channel's `#` in the sidebar and in the header                                                                             |
-| `copy-as-markdown` | "More actions" (⋮) of a message → "Copy as Markdown" / "Copy thread as Markdown"; "⋮" of the thread pane → "Copy thread as Markdown". With `selectionCopy`, Ctrl+C on text selected in messages copies Markdown too              |
-| `llm-corrector`    | Holds `chat.postMessage` / `files.share` / `chat.update` requests and runs the message text through an LLM via the local [slack-llm-corrector](file:///C:/_/slack-llm-corrector) server to fix spelling, grammar and punctuation |
-| `middle-click`     | A middle click on a clickable element (channel, link, user name, …) acts as Ctrl+click (Cmd+click on macOS), e.g. opens it in a new window                                                                                       |
-| `quote-selection`  | Text selected in a message gets "Quote" and "+@author" buttons above it: the selection goes into the message box as a quote, under a link back to the original message (after a mention of its author with the second button)    |
-| `user-avatars`     | Right-click a user's avatar or name (or a DM in the sidebar) → "Set custom avatar…": a picture from a file replaces that user's avatar everywhere, whatever they set later                                                       |
+| id                 | What it does                                                                                                                                                                                                                      |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `channel-icons`    | Right-click a channel in the sidebar → "Set channel icon…": an emoji from Slack's picker replaces the channel's `#` in the sidebar and in the header                                                                              |
+| `copy-as-markdown` | "More actions" (⋮) of a message → "Copy as Markdown" / "Copy thread as Markdown"; "⋮" of the thread pane → "Copy thread as Markdown". With `selectionCopy`, Ctrl+C on text selected in messages copies Markdown too               |
+| `llm-corrector`    | Holds `chat.postMessage` / `files.share` / `chat.update` requests and runs the message text through an LLM via the local [slack-llm-corrector](file:///C:/_/slack-llm-corrector) server to fix spelling, grammar and punctuation  |
+| `middle-click`     | A middle click on a clickable element (channel, link, user name, …) acts as Ctrl+click (Cmd+click on macOS), e.g. opens it in a new window                                                                                        |
+| `quote-selection`  | Text selected in a message gets "Quote", arrow and "@" buttons above it: the selection goes into the message box as a quote, on its own, under a link back to the original message, or under a mention of its author and the link |
+| `user-avatars`     | Right-click a user's avatar or name (or a DM in the sidebar) → "Set custom avatar…": a picture from a file replaces that user's avatar everywhere, whatever they set later                                                        |
 
 ### copy-as-markdown
 
@@ -114,10 +114,12 @@ correction on a `blocks` array without sending anything.
 
 Options in `src/settings.ts`:
 
-- `buttonLabel`: text of the plain quote button, `'Цитировать'` by default.
-- `label`: text of the link to the original message above a plain quote,
-  `'Ранее писали'` by default. An empty string leaves the line out.
-- `mentionButtonLabel`: text of the second button, `'+@'` by default. It quotes
+- `buttonLabel`: text of the first button, `'Цитировать'` by default. It inserts the
+  quote on its own, without a header.
+- `label`: text of the link to the original message that the second button (an arrow
+  icon) puts above the quote, `'Ранее писали'` by default; it is also the button's
+  tooltip. An empty string leaves the button out.
+- `mentionButtonLabel`: text of the third button, `'@'` by default. It quotes
   under `@Author mentionLabel:`, with a real mention of the author (who gets notified).
   An empty string leaves the button out.
 - `mentionLabel`: text of the link after the mention, `'ранее писал'` by default.
@@ -129,8 +131,8 @@ How it works:
   away when the selection is gone, on Escape and when the window loses focus. A selection
   across several messages gets no buttons.
 - The author is the one shown above the message; a follow-up message without a name
-  takes the author of the closest message above with one. Without an author the second
-  button quotes like the first one.
+  takes the author of the closest message above with one. Without an author the third
+  button quotes like the second one.
 - The quote goes to the message box next to the message: the thread's for a message in
   the thread pane, the channel's otherwise. It is added after any text already there,
   followed by an empty line with the cursor on it.

@@ -45,6 +45,12 @@ export interface Quill {
   focus(): void;
 }
 
+/**
+ * How a quote is headed: `plain` has no header, `link` goes under a `label:` link to the
+ * message, `mention` under `@Author mentionLabel:`.
+ */
+export type QuoteMode = 'plain' | 'link' | 'mention';
+
 export interface QuoteSource {
   message: Element;
   /** The selection, clamped to the message text. */

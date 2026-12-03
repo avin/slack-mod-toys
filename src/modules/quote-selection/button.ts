@@ -1,5 +1,5 @@
 import { selectedQuote } from './quote';
-import type { QuoteSource } from './quote';
+import type { QuoteMode, QuoteSource } from './quote';
 
 const GAP_PX = 6;
 const EDGE_PX = 4;
@@ -11,9 +11,18 @@ const ICON =
   '<path d="M19 11h-4a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h3a1 1 0 0 1 1 1v6c0 2.667 -1.333 4.333 -4 5"/>' +
   '</svg>';
 
+// Tabler "arrow-up-right" icon (MIT).
+const LINK_ICON =
+  '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<path d="M17 7l-10 10"/>' +
+  '<path d="M8 7l9 0l0 9"/>' +
+  '</svg>';
+
 export interface QuoteButtonLabels {
   /** The plain quote. */
   quote: string;
+  /** Tooltip of the arrow button, the quote under a link to the message; '' leaves it out. */
+  quoteWithLink: string;
   /** The quote with the author mentioned; '' leaves this button out. */
   quoteWithMention: string;
 }
@@ -25,7 +34,7 @@ export interface QuoteButtonLabels {
  */
 export const installQuoteButtons = (
   labels: QuoteButtonLabels,
-  onQuote: (source: QuoteSource, withMention: boolean) => void,
+  onQuote: (source: QuoteSource, mode: QuoteMode) => void,
 ) => {
   const popup = document.createElement('div');
   popup.className = 'sqs-popup';
@@ -37,12 +46,16 @@ export const installQuoteButtons = (
     popup.remove();
   };
 
-  const addButton = (label: string, withMention: boolean, icon = '') => {
+  const addButton = (mode: QuoteMode, label: string, icon = '', title = '') => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'sqs-button';
     button.innerHTML = icon;
     button.append(label);
+    if (title) {
+      button.title = title;
+      button.setAttribute('aria-label', title);
+    }
     // Keep the selection: a mousedown on a button would collapse it.
     button.addEventListener('mousedown', (event) => {
       event.preventDefault();
@@ -54,14 +67,17 @@ export const installQuoteButtons = (
       const source = current;
       hide();
       if (source) {
-        onQuote(source, withMention);
+        onQuote(source, mode);
       }
     });
     popup.append(button);
   };
-  addButton(labels.quote, false, ICON);
+  addButton('plain', labels.quote, ICON);
+  if (labels.quoteWithLink) {
+    addButton('link', '', LINK_ICON, labels.quoteWithLink);
+  }
   if (labels.quoteWithMention) {
-    addButton(labels.quoteWithMention, true);
+    addButton('mention', labels.quoteWithMention);
   }
 
   const place = () => {

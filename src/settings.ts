@@ -35,12 +35,13 @@ export const settings: Settings = {
   },
   'quote-selection': {
     enabled: true,
-    // Text of the button above selected message text.
+    // First button above selected message text: the quote on its own.
     buttonLabel: 'Цитировать',
-    // Text of the link to the original message above the quote; '' leaves the line out.
+    // Second button (an arrow): the quote under this link to the original message, "Ранее
+    // писали:"; also the button's tooltip. '' leaves the button out.
     label: 'Ранее писали',
-    // Second button: the quote under "@Author ранее писал:"; '' leaves the button out.
-    mentionButtonLabel: '+@',
+    // Third button: the quote under "@Author ранее писал:"; '' leaves the button out.
+    mentionButtonLabel: '@',
     // Text of the link after the author's mention.
     mentionLabel: 'ранее писал',
   },
