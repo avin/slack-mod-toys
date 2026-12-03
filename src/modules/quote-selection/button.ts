@@ -71,13 +71,16 @@ export const installQuoteButtons = (
       }
     });
     popup.append(button);
+    return button;
   };
+  let linkButton: HTMLButtonElement | null = null;
+  let mentionButton: HTMLButtonElement | null = null;
   addButton('plain', labels.quote, ICON);
   if (labels.quoteWithLink) {
-    addButton('link', '', LINK_ICON, labels.quoteWithLink);
+    linkButton = addButton('link', '', LINK_ICON, labels.quoteWithLink);
   }
   if (labels.quoteWithMention) {
-    addButton('mention', labels.quoteWithMention);
+    mentionButton = addButton('mention', labels.quoteWithMention);
   }
 
   const place = () => {
@@ -108,6 +111,14 @@ export const installQuoteButtons = (
       return;
     }
     document.body.append(popup);
+    // The arrow is as wide as the "@" button: measured, since the glyph's width depends on the font.
+    if (linkButton && mentionButton) {
+      linkButton.style.width = '';
+      const width = mentionButton.getBoundingClientRect().width;
+      if (width < linkButton.getBoundingClientRect().width) {
+        linkButton.style.width = `${width}px`;
+      }
+    }
     place();
   };
   // Let the selection settle after the mouse or key that changed it.

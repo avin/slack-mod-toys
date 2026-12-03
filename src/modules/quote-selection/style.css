@@ -26,9 +26,13 @@
   cursor: pointer;
 }
 
-/* An icon alone: as wide as the one-character "@" button (12px glyph + 2 × 10px). */
+/* An icon alone; button.ts narrows it to the width of the "@" button. */
 .sqs-button--icon {
-  padding: 4px 9px;
+  box-sizing: border-box;
+  justify-content: center;
+  padding-right: 0;
+  padding-left: 0;
+  width: 34px;
 }
 
 .sqs-button + .sqs-button {
