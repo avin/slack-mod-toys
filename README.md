@@ -134,7 +134,8 @@ How it works:
   takes the author of the closest message above with one. Without an author the third
   button quotes like the second one.
 - The quote goes to the message box next to the message: the thread's for a message in
-  the thread pane, the channel's otherwise. It is added after any text already there,
+  the thread pane, the channel's otherwise. In the Threads view, where every thread has
+  its own message box, it is the closest box below the message: its thread's. It is added after any text already there,
   followed by an empty line with the cursor on it.
 - The selection is converted by Slack's own paste conversion (Quill `clipboard.convert`),
   so mentions, emoji, links and inline formatting stay. Every line becomes a quote line;

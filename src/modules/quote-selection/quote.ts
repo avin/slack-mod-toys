@@ -129,12 +129,34 @@ export const selectionHtml = (range: Range): string => {
 export const permalinkOf = (message: Element): string | null =>
   message.querySelector<HTMLAnchorElement>(PERMALINK_SELECTOR)?.href ?? null;
 
-/** Slack's message box next to the message: the thread's for a reply, the channel's otherwise. */
+/**
+ * Of several message boxes, the closest one below the message: in the Threads view every
+ * thread has its own box under its messages. The first one when none is below.
+ */
+const closestBelow = (message: Element, inputs: Element[]): Element | undefined => {
+  const top = message.getBoundingClientRect().top;
+  let best: Element | undefined;
+  let bestTop = Infinity;
+  for (const input of inputs) {
+    const inputTop = input.getBoundingClientRect().top;
+    if (inputTop >= top && inputTop < bestTop) {
+      best = input;
+      bestTop = inputTop;
+    }
+  }
+  return best ?? inputs[0];
+};
+
+/**
+ * Slack's message box next to the message: the thread's for a reply (in the thread pane or
+ * the Threads view), the channel's otherwise.
+ */
 export const composerFor = (message: Element): Quill | null => {
   for (let el = message.parentElement; el; el = el.parentElement) {
-    const input = [...el.querySelectorAll(COMPOSER_SELECTOR)].find(
+    const inputs = [...el.querySelectorAll(COMPOSER_SELECTOR)].filter(
       (candidate) => !candidate.closest(MESSAGE_SELECTOR) && isVisible(candidate),
     );
+    const input = closestBelow(message, inputs);
     if (input) {
       const container = input.closest('.ql-container') as (Element & { __quill?: Quill }) | null;
       return container?.__quill ?? null;
