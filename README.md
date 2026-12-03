@@ -50,6 +50,7 @@ the next build overwrites the edit.
 | `llm-corrector`    | Holds `chat.postMessage` / `files.share` / `chat.update` requests and runs the message text through an LLM via the local [slack-llm-corrector](file:///C:/_/slack-llm-corrector) server to fix spelling, grammar and punctuation |
 | `middle-click`     | A middle click on a clickable element (channel, link, user name, …) acts as Ctrl+click (Cmd+click on macOS), e.g. opens it in a new window                                                                                       |
 | `quote-selection`  | Text selected in a message gets "Quote" and "+@author" buttons above it: the selection goes into the message box as a quote, under a link back to the original message (after a mention of its author with the second button)    |
+| `user-avatars`     | Right-click a user's avatar or name (or a DM in the sidebar) → "Set custom avatar…": a picture from a file replaces that user's avatar everywhere, whatever they set later                                                       |
 
 ### copy-as-markdown
 
@@ -146,6 +147,20 @@ How it works:
   message is sent. llm-corrector never changes the text of these links: it keeps links
   to Slack messages away from the LLM.
 
+### user-avatars
+
+- The picture is center-cropped to a square, shrunk to a 72×72 JPEG (transparent parts
+  turn white) and kept in localStorage as a data URL, a few KB per user.
+- Avatars are replaced by a generated stylesheet: every `<img>` from
+  `ca.slack-edge.com/<team>-<user>-<hash>-<size>` with the user's id gets
+  `content: url(<picture>)`. The id stays in the URL when the user changes their picture,
+  so the custom one keeps showing. Large avatars (the profile card) show the same 72×72
+  picture scaled up.
+- Pictures that Slack loads from other hosts (`avatars.slack-edge.com`, used for apps and
+  bots) are not replaced.
+- "Change custom avatar…" and "Remove custom avatar" appear in the same menu once a user
+  has one. To keep a user's current picture, save it from their profile and set that file.
+
 ## How it works
 
 - `src/main.ts` is the entry point: it calls `setup(options)` for every enabled module and
@@ -160,7 +175,8 @@ How it works:
   with `:root` or `html` gets the condition on the root itself.
 
 Debugging from Slack's DevTools: `window.slackModToys` (settings and running modules),
-`window.slackChannelIcons.list()` / `.clear()`, `window.slackCopyAsMarkdown.message(el)` /
+`window.slackChannelIcons.list()` / `.clear()`, `window.slackUserAvatars.list()` /
+`.remove(userId)` / `.clear()`, `window.slackCopyAsMarkdown.message(el)` /
 `.thread(el)` / `.selection()`, `window.slackQuoteSelection.selected()` / `.quote()`.
 
 ## Adding a module

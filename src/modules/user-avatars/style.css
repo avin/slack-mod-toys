@@ -1,0 +1,15 @@
+/* Rules here apply only while the module is enabled (scoped at build time, see vite.config.ts). */
+
+/* Context menu items: the current custom avatar as the icon */
+.sua-menu-item__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sua-menu-item__icon img {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  object-fit: cover;
+}

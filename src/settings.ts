@@ -44,4 +44,7 @@ export const settings: Settings = {
     // Text of the link after the author's mention.
     mentionLabel: 'ранее писал',
   },
+  'user-avatars': {
+    enabled: true,
+  },
 };

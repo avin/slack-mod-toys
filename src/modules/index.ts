@@ -4,6 +4,7 @@ import copyAsMarkdown from './copy-as-markdown';
 import llmCorrector from './llm-corrector';
 import middleClick from './middle-click';
 import quoteSelection from './quote-selection';
+import userAvatars from './user-avatars';
 
 /**
  * Every module that goes into the bundle. The key must equal the module's folder
@@ -15,6 +16,7 @@ export const modules = {
   'llm-corrector': llmCorrector,
   'middle-click': middleClick,
   'quote-selection': quoteSelection,
+  'user-avatars': userAvatars,
 } satisfies Record<string, SlackModule<never>>;
 
 export type ModuleId = keyof typeof modules;
