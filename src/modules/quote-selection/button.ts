@@ -49,7 +49,7 @@ export const installQuoteButtons = (
   const addButton = (mode: QuoteMode, label: string, icon = '', title = '') => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'sqs-button';
+    button.className = label ? 'sqs-button' : 'sqs-button sqs-button--icon';
     button.innerHTML = icon;
     button.append(label);
     if (title) {

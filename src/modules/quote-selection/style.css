@@ -26,6 +26,11 @@
   cursor: pointer;
 }
 
+/* An icon alone: as wide as the one-character "@" button (12px glyph + 2 × 10px). */
+.sqs-button--icon {
+  padding: 4px 9px;
+}
+
 .sqs-button + .sqs-button {
   border-left: 1px solid rgba(255, 255, 255, 0.2);
 }
