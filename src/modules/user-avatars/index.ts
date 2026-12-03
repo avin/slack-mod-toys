@@ -2,7 +2,7 @@
  * Custom user avatars.
  *
  * Right-click a user's avatar or name (or a DM in the sidebar) -> "Set custom avatar…"
- * asks for an image file; it is cropped to a square, shrunk to a 72×72 JPEG and shown
+ * asks for an image file; it is cropped to a square, shrunk to a 128×128 JPEG and shown
  * instead of the user's own avatar everywhere, whatever picture they set later.
  * Avatars are stored in localStorage.
  *

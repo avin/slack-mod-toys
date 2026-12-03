@@ -1,5 +1,5 @@
 /** Stored avatars are square JPEGs of this size, px. */
-const SIZE = 72;
+const SIZE = 128;
 const QUALITY = 0.9;
 /** JPEG has no transparency: transparent parts of a PNG become this colour. */
 const BACKGROUND = '#ffffff';

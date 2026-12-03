@@ -149,13 +149,13 @@ How it works:
 
 ### user-avatars
 
-- The picture is center-cropped to a square, shrunk to a 72×72 JPEG (transparent parts
-  turn white) and kept in localStorage as a data URL, a few KB per user.
+- The picture is center-cropped to a square, shrunk to a 128×128 JPEG (transparent
+  parts turn white) and kept in localStorage as a data URL, around 10 KB per user.
 - Avatars are replaced by a generated stylesheet: every `<img>` from
   `ca.slack-edge.com/<team>-<user>-<hash>-<size>` with the user's id gets
   `content: url(<picture>)`. The id stays in the URL when the user changes their picture,
-  so the custom one keeps showing. Large avatars (the profile card) show the same 72×72
-  picture scaled up.
+  so the custom one keeps showing. The same picture is used at every size, scaled down in
+  messages and up where Slack shows an avatar larger than 128 px.
 - Pictures that Slack loads from other hosts (`avatars.slack-edge.com`, used for apps and
   bots) are not replaced.
 - "Change custom avatar…" and "Remove custom avatar" appear in the same menu once a user
