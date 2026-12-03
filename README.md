@@ -49,6 +49,7 @@ the next build overwrites the edit.
 | `copy-as-markdown` | "More actions" (⋮) of a message → "Copy as Markdown" / "Copy thread as Markdown"; "⋮" of the thread pane → "Copy thread as Markdown". With `selectionCopy`, Ctrl+C on text selected in messages copies Markdown too              |
 | `llm-corrector`    | Holds `chat.postMessage` / `files.share` / `chat.update` requests and runs the message text through an LLM via the local [slack-llm-corrector](file:///C:/_/slack-llm-corrector) server to fix spelling, grammar and punctuation |
 | `middle-click`     | A middle click on a clickable element (channel, link, user name, …) acts as Ctrl+click (Cmd+click on macOS), e.g. opens it in a new window                                                                                       |
+| `quote-selection`  | Text selected in a message gets "Quote" and "+@author" buttons above it: the selection goes into the message box as a quote, under a link back to the original message (after a mention of its author with the second button)    |
 
 ### copy-as-markdown
 
@@ -84,12 +85,14 @@ running; the model, prompt and API settings live in its `config.yaml`. Options i
 
 How it works:
 
-- The module patches `XMLHttpRequest` (Slack's API client sends `multipart/form-data`
-  through it) and `fetch`. A request to one of `methods` is held: the `blocks` field
-  (rich_text JSON) goes to the server, and the request leaves with the corrected blocks.
+- The module adds a rule to the shared request interceptor (`src/core/requests.ts`, which
+  patches `XMLHttpRequest`, through which Slack's API client sends `multipart/form-data`,
+  and `fetch`). A request to one of `methods` is held: the `blocks` field (rich_text
+  JSON) goes to the server, and the request leaves with the corrected blocks.
 - The blocks go to the server as text with a small markup (see `markup.ts`): mentions,
-  emoji, inline code and other elements become `<x id="N"/>` placeholders that must come
-  back unchanged, bold/italic/strike/underline and links become tags, several paragraphs
+  emoji, inline code, links to Slack messages (like the "Ранее писали" of
+  quote-selection) and other elements become `<x id="N"/>` placeholders that must come
+  back unchanged, bold/italic/strike/underline and other links become tags, several paragraphs
   or list items become `<p>…</p>`.
 - Quotes and code never reach the LLM, not even as text: quote and code blocks are left
   out, inline code becomes a placeholder. Passwords and the like are safe there.
@@ -106,11 +109,50 @@ Debugging from DevTools: `window.slackLlmCorrector.toggle()` switches it off and
 in localStorage), `.last` holds the last correction, `.correct(blocks)` runs the
 correction on a `blocks` array without sending anything.
 
+### quote-selection
+
+Options in `src/settings.ts`:
+
+- `buttonLabel`: text of the plain quote button, `'Цитировать'` by default.
+- `label`: text of the link to the original message above a plain quote,
+  `'Ранее писали'` by default. An empty string leaves the line out.
+- `mentionButtonLabel`: text of the second button, `'+@'` by default. It quotes
+  under `@Author mentionLabel:`, with a real mention of the author (who gets notified).
+  An empty string leaves the button out.
+- `mentionLabel`: text of the link after the mention, `'ранее писал'` by default.
+
+How it works:
+
+- After a mouse selection (or Shift+arrows) inside the text of one message, the buttons
+  appear above the end of the selection and follow it when the list scrolls. They go
+  away when the selection is gone, on Escape and when the window loses focus. A selection
+  across several messages gets no buttons.
+- The author is the one shown above the message; a follow-up message without a name
+  takes the author of the closest message above with one. Without an author the second
+  button quotes like the first one.
+- The quote goes to the message box next to the message: the thread's for a message in
+  the thread pane, the channel's otherwise. It is added after any text already there,
+  followed by an empty line with the cursor on it.
+- The selection is converted by Slack's own paste conversion (Quill `clipboard.convert`),
+  so mentions, emoji, links and inline formatting stay. Every line becomes a quote line;
+  lists and code blocks turn into plain quote lines. "(edited)" is dropped.
+- The link is the message's permalink (the one its time points to), so a click jumps to
+  the message, in its thread for a reply.
+- Slack previews a message link with a card of the whole message, which would repeat the
+  quote. The client sends the links to preview in the `unfurl` field of
+  `chat.postMessage` (and `chat.update`, `chat.scheduleMessage`, `files.share`); the
+  module drops from it every message link whose text is `label` or `mentionLabel`.
+  Previews of other links stay. The card still shows under the message box until the
+  message is sent. llm-corrector never changes the text of these links: it keeps links
+  to Slack messages away from the LLM.
+
 ## How it works
 
 - `src/main.ts` is the entry point: it calls `setup(options)` for every enabled module and
   writes the ids of the running modules to `<html data-smt-modules="...">`.
-- `src/core/` holds shared helpers (DOM, logger, menu items, module type).
+- `src/core/` holds shared helpers (DOM, logger, menu items, module type) and the request
+  interceptor (`requests.ts`): modules add rules with `addRequestRule`, every matching
+  rule runs in turn on the request body before it leaves.
 - `src/modules/<id>/` is a module. Its `index.ts` exports `defineModule({ title, setup })`.
 - At build time, module CSS (`src/modules/<id>/*.css`) is wrapped in
   `:root[data-smt-modules~="<id>"]` (a PostCSS plugin in `vite.config.ts`), so styles of a
@@ -119,7 +161,7 @@ correction on a `blocks` array without sending anything.
 
 Debugging from Slack's DevTools: `window.slackModToys` (settings and running modules),
 `window.slackChannelIcons.list()` / `.clear()`, `window.slackCopyAsMarkdown.message(el)` /
-`.thread(el)` / `.selection()`.
+`.thread(el)` / `.selection()`, `window.slackQuoteSelection.selected()` / `.quote()`.
 
 ## Adding a module
 

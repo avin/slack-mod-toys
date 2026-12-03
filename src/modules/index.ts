@@ -3,6 +3,7 @@ import channelIcons from './channel-icons';
 import copyAsMarkdown from './copy-as-markdown';
 import llmCorrector from './llm-corrector';
 import middleClick from './middle-click';
+import quoteSelection from './quote-selection';
 
 /**
  * Every module that goes into the bundle. The key must equal the module's folder
@@ -13,6 +14,7 @@ export const modules = {
   'copy-as-markdown': copyAsMarkdown,
   'llm-corrector': llmCorrector,
   'middle-click': middleClick,
+  'quote-selection': quoteSelection,
 } satisfies Record<string, SlackModule<never>>;
 
 export type ModuleId = keyof typeof modules;

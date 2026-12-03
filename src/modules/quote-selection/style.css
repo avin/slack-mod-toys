@@ -1,0 +1,35 @@
+/* Rules here apply only while the module is enabled (scoped at build time, see vite.config.ts). */
+
+/* Buttons above the selected text */
+.sqs-popup {
+  position: fixed;
+  z-index: 10000;
+  display: flex;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgba(29, 28, 29, 0.92);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.sqs-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: none;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sqs-button + .sqs-button {
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.sqs-button:hover {
+  background: #000;
+}

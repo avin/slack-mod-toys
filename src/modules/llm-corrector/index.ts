@@ -17,9 +17,8 @@
  */
 import { createLogger } from '../../core/log';
 import { defineModule } from '../../core/module';
+import { addRequestRule, apiMethod, getField, withField } from '../../core/requests';
 import { requestCorrection } from './client';
-import { installFetchInterceptor, installXhrInterceptor } from './interceptors';
-import type { RequestBody, RequestRule } from './interceptors';
 import { hasWords, stripSkipPrefix, toMarkup } from './markup';
 import './style.css';
 
@@ -76,33 +75,6 @@ const showToast = (message: string) => {
   toastTimer = setTimeout(() => toast.classList.remove(`${TOAST_CLASS}--visible`), 6000);
 };
 
-const getField = (body: RequestBody, name: string): string | null => {
-  if (typeof body === 'string') {
-    return new URLSearchParams(body).get(name);
-  }
-  const value = body.get(name);
-  return typeof value === 'string' ? value : null;
-};
-
-/** A copy of the body with one field replaced, in the same form as the original. */
-const withField = (body: RequestBody, name: string, value: string): RequestBody => {
-  if (typeof body === 'string') {
-    const params = new URLSearchParams(body);
-    params.set(name, value);
-    return params.toString();
-  }
-  if (body instanceof URLSearchParams) {
-    const params = new URLSearchParams(body);
-    params.set(name, value);
-    return params;
-  }
-  const form = new FormData();
-  for (const [key, entry] of body.entries()) {
-    form.append(key, key === name ? value : entry);
-  }
-  return form;
-};
-
 export default defineModule<Options>({
   title: 'LLM corrector',
   setup({ serverUrl, methods, timeoutMs, skipPrefix }) {
@@ -153,11 +125,8 @@ export default defineModule<Options>({
     };
     window.slackLlmCorrector = api;
 
-    const rule: RequestRule = {
-      match: (url) =>
-        enabled &&
-        /\/api\/([\w.]+)$/.test(url.pathname) &&
-        methods.includes(url.pathname.split('/').at(-1) ?? ''),
+    addRequestRule({
+      match: (url) => enabled && methods.includes(apiMethod(url) ?? ''),
       process: async (body) => {
         const raw = getField(body, 'blocks');
         if (!raw) {
@@ -175,19 +144,15 @@ export default defineModule<Options>({
         const corrected = await correctBlocks(blocks);
         return corrected && withField(body, 'blocks', JSON.stringify(corrected));
       },
-    };
-
-    const onError = (error: unknown, url: URL) => {
-      const message =
-        error instanceof DOMException && error.name === 'TimeoutError'
-          ? `no answer in ${Math.round(timeoutMs / 1000)} s`
-          : String(error instanceof Error ? error.message : error);
-      log.warn(`${url.pathname}: sent without correction:`, message);
-      showToast(`LLM corrector: ${message}. Sent as written.`);
-    };
-
-    installXhrInterceptor([rule], onError);
-    installFetchInterceptor([rule], onError);
+      onError: (error, url) => {
+        const message =
+          error instanceof DOMException && error.name === 'TimeoutError'
+            ? `no answer in ${Math.round(timeoutMs / 1000)} s`
+            : String(error instanceof Error ? error.message : error);
+        log.warn(`${url.pathname}: sent without correction:`, message);
+        showToast(`LLM corrector: ${message}. Sent as written.`);
+      },
+    });
 
     log.info(
       `server ${serverUrl}, methods ${methods.join(', ')}, ${enabled ? 'on' : 'off (slackLlmCorrector.toggle())'}`,

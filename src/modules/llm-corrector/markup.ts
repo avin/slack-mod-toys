@@ -4,9 +4,10 @@
  * Every run of inline elements (a paragraph, a list item) is a segment. One segment goes
  * as is; several go as <p>…</p>, one per line, in order. Inside a segment:
  *   <x id="N"/>          an element that must not change: mention, emoji, channel, inline
- *                        code, a bare URL, anything unknown. Restored verbatim.
+ *                        code, a bare URL, a link to a Slack message (the "Ранее писали"
+ *                        of quote-selection), anything unknown. Restored verbatim.
  *   <b> <i> <s> <u>      bold, italic, strikethrough, underline
- *   <a id="N">…</a>      a link with text; the URL stays on our side
+ *   <a id="N">…</a>      another link with text; the URL stays on our side
  *   &lt; &gt; &amp;      escaped characters of the text itself
  *
  * What never reaches the LLM, not even as text: quotes (rich_text_quote) and code blocks
@@ -59,6 +60,9 @@ const TEXT_CONTAINERS = new Set(['rich_text_section']);
 
 const TOKEN =
   /<x\s+id\s*=\s*["']?(\d+)["']?\s*\/?>|<a\s+id\s*=\s*["']?(\d+)["']?\s*>|<\/a\s*>|<(\/?)([bisu])\s*>/gi;
+
+/** A link to a Slack message: its text is a label (like "Ранее писали"), not prose. */
+const MESSAGE_LINK = /\/archives\/[^/?#]+\/p\d+/;
 
 const escapeText = (text: string): string =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -132,6 +136,7 @@ export const toMarkup = (blocks: unknown[]): Markup => {
         if (
           element.type === 'link' &&
           typeof element.url === 'string' &&
+          !MESSAGE_LINK.test(element.url) &&
           element.text &&
           isPlainStyle(element.style)
         ) {

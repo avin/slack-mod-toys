@@ -33,4 +33,15 @@ export const settings: Settings = {
   'middle-click': {
     enabled: true,
   },
+  'quote-selection': {
+    enabled: true,
+    // Text of the button above selected message text.
+    buttonLabel: 'Цитировать',
+    // Text of the link to the original message above the quote; '' leaves the line out.
+    label: 'Ранее писали',
+    // Second button: the quote under "@Author ранее писал:"; '' leaves the button out.
+    mentionButtonLabel: '+@',
+    // Text of the link after the author's mention.
+    mentionLabel: 'ранее писал',
+  },
 };

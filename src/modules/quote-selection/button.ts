@@ -1,0 +1,150 @@
+import { selectedQuote } from './quote';
+import type { QuoteSource } from './quote';
+
+const GAP_PX = 6;
+const EDGE_PX = 4;
+
+// Tabler "quote" icon (MIT).
+const ICON =
+  '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<path d="M10 11h-4a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h3a1 1 0 0 1 1 1v6c0 2.667 -1.333 4.333 -4 5"/>' +
+  '<path d="M19 11h-4a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h3a1 1 0 0 1 1 1v6c0 2.667 -1.333 4.333 -4 5"/>' +
+  '</svg>';
+
+export interface QuoteButtonLabels {
+  /** The plain quote. */
+  quote: string;
+  /** The quote with the author mentioned; '' leaves this button out. */
+  quoteWithMention: string;
+}
+
+/**
+ * Buttons that appear above the end of text selected in a message. They go away when
+ * the selection is gone, on Escape and when the window loses focus, and follow the
+ * selection when the message list scrolls.
+ */
+export const installQuoteButtons = (
+  labels: QuoteButtonLabels,
+  onQuote: (source: QuoteSource, withMention: boolean) => void,
+) => {
+  const popup = document.createElement('div');
+  popup.className = 'sqs-popup';
+
+  let current: QuoteSource | null = null;
+
+  const hide = () => {
+    current = null;
+    popup.remove();
+  };
+
+  const addButton = (label: string, withMention: boolean, icon = '') => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'sqs-button';
+    button.innerHTML = icon;
+    button.append(label);
+    // Keep the selection: a mousedown on a button would collapse it.
+    button.addEventListener('mousedown', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+    });
+    button.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const source = current;
+      hide();
+      if (source) {
+        onQuote(source, withMention);
+      }
+    });
+    popup.append(button);
+  };
+  addButton(labels.quote, false, ICON);
+  if (labels.quoteWithMention) {
+    addButton(labels.quoteWithMention, true);
+  }
+
+  const place = () => {
+    if (!current) {
+      return;
+    }
+    const rects = current.range.getClientRects();
+    const rect = rects[rects.length - 1] ?? current.range.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > innerHeight || (rect.width === 0 && rect.height === 0)) {
+      popup.style.visibility = 'hidden';
+      return;
+    }
+    const { width, height } = popup.getBoundingClientRect();
+    let top = rect.top - height - GAP_PX;
+    if (top < EDGE_PX) {
+      top = rect.bottom + GAP_PX;
+    }
+    const left = Math.min(Math.max(EDGE_PX, rect.right - width / 2), innerWidth - width - EDGE_PX);
+    popup.style.top = `${top}px`;
+    popup.style.left = `${left}px`;
+    popup.style.visibility = '';
+  };
+
+  const show = () => {
+    current = selectedQuote();
+    if (!current) {
+      hide();
+      return;
+    }
+    document.body.append(popup);
+    place();
+  };
+  // Let the selection settle after the mouse or key that changed it.
+  const showSoon = () => setTimeout(show);
+
+  window.addEventListener(
+    'mouseup',
+    (event) => {
+      if (event.button === 0 && !(event.target instanceof Node && popup.contains(event.target))) {
+        showSoon();
+      }
+    },
+    true,
+  );
+  window.addEventListener(
+    'keyup',
+    (event) => {
+      if (event.key === 'Shift' || event.shiftKey) {
+        showSoon();
+      }
+    },
+    true,
+  );
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Escape') {
+        hide();
+      }
+    },
+    true,
+  );
+  document.addEventListener('selectionchange', () => {
+    if (current && getSelection()?.isCollapsed !== false) {
+      hide();
+    }
+  });
+  window.addEventListener('blur', hide);
+  window.addEventListener('resize', hide);
+
+  let placing = false;
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!current || placing) {
+        return;
+      }
+      placing = true;
+      requestAnimationFrame(() => {
+        placing = false;
+        place();
+      });
+    },
+    true,
+  );
+};
