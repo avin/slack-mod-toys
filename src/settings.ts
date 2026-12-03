@@ -22,8 +22,9 @@ export const settings: Settings = {
     enabled: true,
     // The local slack-llm-corrector server (c:\_\slack-llm-corrector).
     serverUrl: 'http://127.0.0.1:8787',
-    // Slack API methods whose message blocks are corrected (chat.update = editing a message).
-    methods: ['chat.postMessage', 'chat.update'],
+    // Slack API methods whose message blocks are corrected: chat.postMessage, files.share (a
+    // message with attached files), chat.update (editing a message).
+    methods: ['chat.postMessage', 'files.share', 'chat.update'],
     // After this long without an answer the message goes out as written.
     timeoutMs: 15000,
     // "! text" is sent as "text" without correction; '' turns this off.

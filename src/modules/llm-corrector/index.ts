@@ -1,8 +1,9 @@
 /*
  * LLM corrector.
  *
- * Patches XMLHttpRequest and fetch. When Slack sends a message (chat.postMessage, and
- * chat.update for edits), the request is held, the text of its `blocks` goes to the local
+ * Patches XMLHttpRequest and fetch. When Slack sends a message (chat.postMessage,
+ * files.share for a message with attached files, chat.update for edits), the request is
+ * held, the text of its `blocks` goes to the local
  * slack-llm-corrector server, which runs it through an LLM to fix spelling, grammar and
  * punctuation, and the request goes out with the corrected blocks. Mentions, emoji, code
  * and formatting are kept (see markup.ts).

@@ -43,12 +43,12 @@ the next build overwrites the edit.
 
 ## Modules
 
-| id                 | What it does                                                                                                                                                                                                        |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `channel-icons`    | Right-click a channel in the sidebar → "Set channel icon…": an emoji from Slack's picker replaces the channel's `#` in the sidebar and in the header                                                                |
-| `copy-as-markdown` | "More actions" (⋮) of a message → "Copy as Markdown" / "Copy thread as Markdown"; "⋮" of the thread pane → "Copy thread as Markdown". With `selectionCopy`, Ctrl+C on text selected in messages copies Markdown too |
-| `llm-corrector`    | Holds `chat.postMessage` / `chat.update` requests and runs the message text through an LLM via the local [slack-llm-corrector](file:///C:/_/slack-llm-corrector) server to fix spelling, grammar and punctuation    |
-| `middle-click`     | A middle click on a clickable element (channel, link, user name, …) acts as Ctrl+click (Cmd+click on macOS), e.g. opens it in a new window                                                                          |
+| id                 | What it does                                                                                                                                                                                                                     |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `channel-icons`    | Right-click a channel in the sidebar → "Set channel icon…": an emoji from Slack's picker replaces the channel's `#` in the sidebar and in the header                                                                             |
+| `copy-as-markdown` | "More actions" (⋮) of a message → "Copy as Markdown" / "Copy thread as Markdown"; "⋮" of the thread pane → "Copy thread as Markdown". With `selectionCopy`, Ctrl+C on text selected in messages copies Markdown too              |
+| `llm-corrector`    | Holds `chat.postMessage` / `files.share` / `chat.update` requests and runs the message text through an LLM via the local [slack-llm-corrector](file:///C:/_/slack-llm-corrector) server to fix spelling, grammar and punctuation |
+| `middle-click`     | A middle click on a clickable element (channel, link, user name, …) acts as Ctrl+click (Cmd+click on macOS), e.g. opens it in a new window                                                                                       |
 
 ### copy-as-markdown
 
@@ -75,8 +75,9 @@ running; the model, prompt and API settings live in its `config.yaml`. Options i
 `src/settings.ts`:
 
 - `serverUrl`: address of the server, `http://127.0.0.1:8787` by default.
-- `methods`: Slack API methods whose `blocks` are corrected, `chat.postMessage` and
-  `chat.update` (editing) by default.
+- `methods`: Slack API methods whose `blocks` are corrected: `chat.postMessage`,
+  `files.share` (a message with attached files: Slack uploads the files first and sends
+  the text with them through this method) and `chat.update` (editing) by default.
 - `timeoutMs`: how long to wait for the server before sending the message as written.
 - `skipPrefix`: `'!'` by default: `! text` is sent as `text` without correction. An empty
   string turns it off.
